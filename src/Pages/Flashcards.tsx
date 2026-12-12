@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Plus, Brain, Search, Loader2 } from 'lucide-react';
+import { Plus, Brain, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { sampleFlashcardDecks } from '../data/sampleFlashcards';
@@ -8,7 +8,6 @@ const FlashcardsPage: React.FC = () => {
   const decks = sampleFlashcardDecks;
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [loading, setLoading] = useState(false);
 
   const filteredDecks = useMemo(() => {
     return decks.filter(deck =>
@@ -16,16 +15,6 @@ const FlashcardsPage: React.FC = () => {
       deck.description?.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [decks, searchTerm]);
-
-  const subjects = Array.from(new Set(decks.map(deck => deck.subject)));
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
 
   return (
     <div className="p-6">

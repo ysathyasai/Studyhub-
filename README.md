@@ -7,7 +7,9 @@
 This repository is a React and TypeScript web prototype using Create React App
 (`react-scripts`). It is separate from the Flutter StudyHub app. The feature and
 integration lists below describe project goals, not a list of verified working
-features. The current checkout still has unresolved application imports.
+features. The local preview builds and runs with the supported routes only.
+Unfinished routes display a notice while their draft source stays in the repo.
+No Firebase, OpenAI, student portal, code execution or deployment is enabled.
 
 ## 🧠 Overview
 
@@ -51,7 +53,7 @@ With features like Resume Builder, Notes Dashboard, Timetable Generator, Flashca
 
 | Layer              | Technology Used                                                  | Purpose                             |
 | ------------------ | ---------------------------------------------------------------- | ----------------------------------- |
-| **Frontend**       | React.js, Vite                                                   | Modern, high-performance UI         |
+| **Frontend**       | React, TypeScript, Create React App                                                   | Modern, high-performance UI         |
 | **UI Frameworks**  | Tailwind CSS, Material UI                                        | Responsive and clean design         |
 | **State Management** | Redux Toolkit, Context API                                       | Efficient app-wide data flow        |
 | **Backend**        | Firebase                                                         | Authentication, Firestore DB, Cloud Storage |
@@ -104,13 +106,24 @@ Run the offline checks from the checkout root with Node.js 24:
 node --test --test-reporter=tap "tests/*.test.mjs"
 ```
 
-The npm scripts are `npm start` for the CRA development server and
-`npm run build` for the production build. Neither is a confirmed working setup
-yet: for example, the PortfolioBuilder page imports `@/hooks/useAppLevelAuth`, but this
-checkout has neither a `src/hooks` directory nor a `@` alias configured in
-`tsconfig.json`. Do not add Firebase, OpenAI or Google Vision keys to work
-around missing source files. The offline checks do not require credentials,
-accounts, or services.
+Install and build the runnable offline preview (Node.js 24):
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+npm start
+```
+
+`npm run build` produces `build/`; `npm start` launches the CRA development
+server. A static host must serve `index.html` for app routes so that refreshing
+a link such as `/notes` works. No hosting is configured here.
+
+The preview includes the sample dashboard, notes and flashcards; local tasks
+and weekly schedule; study timer; practice questions; formula reference;
+templates; and text conversion and extraction. It does not load account data
+or persist changes. Draft course, project, research, portfolio, résumé,
+scholarship, compiler and SBTET screens are not included in the runtime.
+The source checks and build do not require credentials or service keys.
 
 The **Text summary** sidebar route extracts selected sentences locally from pasted
 notes; it does not rewrite text, upload documents, fetch videos or call AI.

@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Plus, BookOpen, Search, Loader2 } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Plus, BookOpen, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import { sampleNotes, type SampleNote } from '../data/sampleNotes';
+import { sampleNotes } from '../data/sampleNotes';
 
 interface Subject {
   id: string;
@@ -11,15 +11,13 @@ interface Subject {
 }
 
 const NotesPage: React.FC = () => {
-  const [notes, setNotes] = useState<SampleNote[]>(() => [...sampleNotes]);
+  const notes = sampleNotes;
   
-  const [subjects, setSubjects] = useState<Subject[]>([
+  const subjects: Subject[] = [
     { id: '1', name: 'Web Development', color: '#3b82f6' },
     { id: '2', name: 'Computer Science', color: '#10b981' },
     { id: '3', name: 'Biology', color: '#f59e0b' }
-  ]);
-  
-  const [loading, setLoading] = useState(false);
+  ];
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
 
@@ -36,18 +34,6 @@ const NotesPage: React.FC = () => {
       })
       .sort((a, b) => Number(b.isPinned) - Number(a.isPinned));
   }, [notes, selectedSubject, searchTerm]);
-
-  const onNoteDeleted = (noteId: string) => {
-    setNotes(prevNotes => prevNotes.filter(note => note.id !== noteId));
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
 
   return (
     <div className="flex h-full">
