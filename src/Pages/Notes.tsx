@@ -2,16 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, BookOpen, Search, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-interface Note {
-  id: string;
-  title: string;
-  content: string;
-  subject: string;
-  isPinned?: boolean;
-  tags?: string[];
-  createdAt: Date;
-  updatedAt: Date;
-}
+import { sampleNotes, type SampleNote } from '../data/sampleNotes';
 
 interface Subject {
   id: string;
@@ -20,36 +11,7 @@ interface Subject {
 }
 
 const NotesPage: React.FC = () => {
-  const [notes, setNotes] = useState<Note[]>([
-    {
-      id: '1',
-      title: 'Introduction to React',
-      content: 'React is a JavaScript library for building user interfaces. It allows developers to create reusable UI components.',
-      subject: 'Web Development',
-      isPinned: true,
-      tags: ['react', 'javascript', 'frontend'],
-      createdAt: new Date('2023-09-15'),
-      updatedAt: new Date('2023-09-15')
-    },
-    {
-      id: '2',
-      title: 'Data Structures: Arrays vs Linked Lists',
-      content: 'Arrays provide constant-time access but linear-time insertion and deletion. Linked lists provide linear-time access but constant-time insertion and deletion.',
-      subject: 'Computer Science',
-      tags: ['data structures', 'algorithms'],
-      createdAt: new Date('2023-09-10'),
-      updatedAt: new Date('2023-09-12')
-    },
-    {
-      id: '3',
-      title: 'Photosynthesis Process',
-      content: 'Photosynthesis is the process by which green plants and some other organisms use sunlight to synthesize foods with carbon dioxide and water.',
-      subject: 'Biology',
-      tags: ['science', 'plants'],
-      createdAt: new Date('2023-09-05'),
-      updatedAt: new Date('2023-09-05')
-    }
-  ]);
+  const [notes, setNotes] = useState<SampleNote[]>(() => [...sampleNotes]);
   
   const [subjects, setSubjects] = useState<Subject[]>([
     { id: '1', name: 'Web Development', color: '#3b82f6' },
@@ -161,7 +123,7 @@ const NotesPage: React.FC = () => {
                 </div>
                 <div className="flex justify-between items-center mt-4">
                   <span className="text-sm text-gray-500">
-                    {note.updatedAt.toLocaleDateString()}
+                    {note.updatedAt}
                   </span>
                   <Link to={`/notes/${note.id}`} className="text-blue-600 hover:underline">
                     View
