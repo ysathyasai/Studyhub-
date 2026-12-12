@@ -22,7 +22,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const tools = [
     { name: "Resume Maker", path: "/resume", icon: "👤" },
     { name: "Document Converter", path: "/document-converter", icon: "📄" },
-    { name: "AI Summarizer", path: "/ai-summarizer", icon: "🤖" },
+    { name: "Text summary", path: "/ai-summarizer", icon: "🤖" },
     { name: "Research Papers", path: "/research", icon: "📚" },
     { name: "Code Compiler", path: "/code-compiler", icon: "💻" },
     { name: "Formula Reference", path: "/formulas", icon: "🔢" },
