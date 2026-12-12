@@ -1,49 +1,36 @@
-"use client";
-
-import React, { useState, useEffect } from 'react';
-import { Formula } from '@/entities/Formula';
-import { Subject } from '@/entities/Subject';
-import useAppLevelAuth from '@/hooks/useAppLevelAuth';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Plus, Calculator } from 'lucide-react';
-import { useToast } from '@/components/ui/use-toast';
+import React, { useState } from 'react';
+import { findFormulas, formulaSubjects, type FormulaSubject } from '../data/formulaReference';
 
 export default function FormulaReferencePage() {
-  const { isLoggedIn } = useAppLevelAuth();
-  const { toast } = useToast();
-  const [formulas, setFormulas] = useState<any[]>([]);
-  const [subjects, setSubjects] = useState<any[]>([]);
-
-  useEffect(() => {
-    if (isLoggedIn) {
-      loadData();
-    }
-  }, [isLoggedIn]);
-
-  const loadData = async () => {
-    const [formulasData, subjectsData] = await Promise.all([Formula.list(), Subject.list()]);
-    setFormulas(formulasData);
-    setSubjects(subjectsData);
-  };
+  const [query, setQuery] = useState('');
+  const [subject, setSubject] = useState<FormulaSubject | 'all'>('all');
+  const results = findFormulas(query, subject);
 
   return (
-    <div className="p-6 space-y-6">
-      <h1 className="text-3xl font-bold text-foreground flex items-center gap-2"><Calculator className="h-8 w-8 text-primary" /> Formula Reference</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {formulas.map(formula => (
-          <Card key={formula.id}>
-            <CardHeader>
-              <CardTitle>{formula.title}</CardTitle>
-              <p className="text-lg font-mono text-primary">{formula.formula}</p>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">{formula.description}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
+    <section className="p-6">
+      <h2>Formula reference</h2>
+      <p>An offline starter reference. Each entry includes when to use it and a worked example.</p>
+      <label htmlFor="formula-search">Search formulas</label>
+      <input id="formula-search" type="search" value={query} onChange={event => setQuery(event.target.value)} />
+      <label htmlFor="formula-subject">Subject</label>
+      <select id="formula-subject" value={subject} onChange={event => {
+        const selected = formulaSubjects.find(item => item === event.target.value);
+        setSubject(selected ?? 'all');
+      }}>
+        <option value="all">All subjects</option>
+        {formulaSubjects.map(item => <option key={item} value={item}>{item}</option>)}
+      </select>
+      <button type="button" onClick={() => { setQuery(''); setSubject('all'); }}>Clear filters</button>
+      <p role="status">{results.length === 0 ? 'No formulas match your filters.' : results.length + ' formulas found.'}</p>
+      {results.map(formula => (
+        <article key={formula.id}>
+          <h3>{formula.title}</h3>
+          <p>{formula.subject}</p>
+          <p><code style={{ overflowWrap: 'anywhere' }}>{formula.expression}</code></p>
+          <p><strong>When to use:</strong> {formula.condition}</p>
+          <p><strong>Example:</strong> {formula.example}</p>
+        </article>
+      ))}
+    </section>
   );
 }
