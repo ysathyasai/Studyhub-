@@ -411,3 +411,37 @@ a:hover {
     padding: 0.75rem 0 0;
   }
 }
+
+.notes-filters,
+.notes-grid {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.notes-filters input,
+.notes-filters select,
+.notes-filters button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.5rem;
+  font: inherit;
+  border: 1px solid #94a3b8;
+  border-radius: 0.35rem;
+  color: #0f172a;
+  background: #fff;
+}
+
+.notes-filters button:disabled {
+  opacity: 0.6;
+}
+
+.notes-new {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.4rem;
+}
+
+.notes-results {
+  margin: 0.5rem 0;
+}
