@@ -36,8 +36,8 @@ const NotesPage: React.FC = () => {
   }, [notes, selectedSubject, searchTerm]);
 
   return (
-    <div className="flex h-full">
-      <div className="sidebar-notes" style={{width: '250px', padding: '1rem', borderRight: '1px solid #e2e8f0'}}>
+    <div className="notes-layout">
+      <div className="sidebar-notes">
         <h3 className="sidebar-section-title">SUBJECTS</h3>
         <div className="sidebar-nav">
           <div 
@@ -64,7 +64,7 @@ const NotesPage: React.FC = () => {
           ))}
         </div>
       </div>
-      <div className="flex-1 p-6">
+      <div className="notes-content">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
           <div>
             <h1 className="text-3xl font-bold">My Notes</h1>
