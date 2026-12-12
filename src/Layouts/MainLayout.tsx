@@ -26,6 +26,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     { name: "Research Papers", path: "/research", icon: "📚" },
     { name: "Code Compiler", path: "/code-compiler", icon: "💻" },
     { name: "Formula Reference", path: "/formulas", icon: "🔢" },
+    { name: "Practice Questions", path: "/question-bank", icon: "❓" },
     { name: "Template Library", path: "/templates", icon: "📄" },
     { name: "Portfolio Builder", path: "/portfolio", icon: "🎨" },
     { name: "Scholarships", path: "/scholarships", icon: "🎓" },
