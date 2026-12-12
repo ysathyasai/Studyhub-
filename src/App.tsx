@@ -35,6 +35,7 @@ function App() {
       <Route path="/notes/new" element={<MainLayout><NoteEditor /></MainLayout>} />
       <Route path="/flashcards" element={<MainLayout><Flashcards /></MainLayout>} />
       <Route path="/flashcards/:id" element={<MainLayout><FlashcardDeckDetail /></MainLayout>} />
+      <Route path="/flashcards/:id/study" element={<MainLayout><FlashcardDeckDetail /></MainLayout>} />
       <Route path="/schedule" element={<MainLayout><Schedule /></MainLayout>} />
       <Route path="/todos" element={<MainLayout><TodoLists /></MainLayout>} />
       <Route path="/courses" element={<MainLayout><CourseHub /></MainLayout>} />
