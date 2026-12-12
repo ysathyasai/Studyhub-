@@ -120,6 +120,7 @@ const NotesPage: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
           <div>
             <h1 className="text-3xl font-bold">My Notes</h1>
+            <p>This preview shows sample notes. Changes here are not saved.</p>
             <p className="text-gray-500 mt-1">Organize your thoughts and key concepts.</p>
           </div>
           <Link to="/notes/new">
@@ -182,38 +183,3 @@ const NotesPage: React.FC = () => {
 };
 
 export default NotesPage;
-
-        {filteredNotes.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredNotes.map(note => (
-              <NoteCard
-                key={note.id}
-                note={note}
-                subject={subjects.find(s => s.id === note.subjectId)}
-                onNoteDeleted={onNoteDeleted}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-20 bg-card rounded-lg">
-            <BookOpen className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-foreground mb-2">
-              {notes.length > 0 ? "No notes match your search" : "No notes yet"}
-            </h3>
-            <p className="text-muted-foreground mb-6">
-              {notes.length > 0 ? "Try a different search term." : "Create your first note to get started."}
-            </p>
-            {notes.length === 0 && (
-              <Link href={createPageUrl('NoteEditor')}>
-                <Button>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Create First Note
-                </Button>
-              </Link>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}

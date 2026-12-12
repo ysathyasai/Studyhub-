@@ -85,6 +85,7 @@ const FlashcardsPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
         <div>
           <h1 className="text-3xl font-bold">Flashcard Decks</h1>
+          <p>This preview shows sample flashcard decks.</p>
           <p className="text-gray-500 mt-1">Master concepts with spaced repetition.</p>
         </div>
         <Link to="/flashcards/new">
@@ -159,24 +160,3 @@ const FlashcardsPage: React.FC = () => {
 };
 
 export default FlashcardsPage;
-            {decks.length > 0 ? "No decks match your search" : "No flashcard decks yet"}
-          </h3>
-          <p className="text-slate-500 mb-6">
-            {decks.length > 0 ? "Try a different search term." : "Create your first deck to start studying."}
-          </p>
-          <Button onClick={() => setCreateDialogOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            Create First Deck
-          </Button>
-        </div>
-      )}
-
-      <CreateDeckDialog
-        isOpen={isCreateDialogOpen}
-        setIsOpen={setCreateDialogOpen}
-        subjects={subjects}
-        onDeckCreated={handleDeckCreated}
-      />
-    </div>
-  );
-}
