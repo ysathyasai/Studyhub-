@@ -112,6 +112,18 @@ checkout has neither a `src/hooks` directory nor a `@` alias configured in
 around missing source files. The offline checks do not require credentials,
 accounts, or services.
 
+### Diagnose missing imports
+
+```sh
+node scripts/audit-imports.mjs
+```
+
+This reports static import blockers, including missing local files, case differences
+that break Linux builds, unconfigured aliases, and undeclared npm packages. It
+exits nonzero while those issues remain. It reads source and configuration only,
+does not install packages, and is not a substitute for a full TypeScript or
+production build.
+
 ## 🧠 AI-Powered Capabilities
 
 | Feature             | Model / API                |
