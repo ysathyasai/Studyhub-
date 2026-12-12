@@ -29,6 +29,11 @@ export function makeEvent(id: number, title: string, date: string, time: string)
   return { id, title: cleaned, date, time };
 }
 
+// Move or update one existing event without adding a second copy.
+export function replaceEvent(events: LocalEvent[], replacement: LocalEvent): LocalEvent[] {
+  return events.map(event => event.id === replacement.id ? replacement : event);
+}
+
 export function eventsOn(events: LocalEvent[], day: string): LocalEvent[] {
   return events.filter(event => event.date === day)
     .sort((a, b) => a.time.localeCompare(b.time) || a.id - b.id);
