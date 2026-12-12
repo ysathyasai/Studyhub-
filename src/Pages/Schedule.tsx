@@ -1,130 +1,84 @@
-"use client";
-
-import React, { useState, useEffect } from 'react';
-import { ScheduleEvent } from '@/entities/ScheduleEvent';
-import { Subject } from '@/entities/Subject';
-import useAppLevelAuth from '@/hooks/useAppLevelAuth';
-import { Button } from '../components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { Plus, ChevronLeft, ChevronRight, Calendar as CalendarIcon, Loader2 } from 'lucide-react';
-import { format, addDays, startOfWeek, eachDayOfInterval, isSameDay, isToday } from 'date-fns';
-import AddEventDialog from '../components/schedules/AddEventDialog';
+import React, { useState } from 'react';
+import {
+  daysInWeek, eventsOn, formatDay, localDateKey, makeEvent, shiftDate, type LocalEvent
+} from '../lib/localSchedule';
 
 export default function SchedulePage() {
-  const { isLoggedIn } = useAppLevelAuth();
-  const [events, setEvents] = useState<any[]>([]);
-  const [subjects, setSubjects] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [isAddDialogOpen, setAddDialogOpen] = useState(false);
-  const [selectedEvent, setSelectedEvent] = useState<any | null>(null);
+  const today = localDateKey(new Date());
+  const [week, setWeek] = useState(today);
+  const [events, setEvents] = useState<LocalEvent[]>([]);
+  const [nextId, setNextId] = useState(1);
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState(today);
+  const [time, setTime] = useState('');
+  const [message, setMessage] = useState('');
+  const days = daysInWeek(week);
 
-  const week = eachDayOfInterval({
-    start: startOfWeek(currentDate, { weekStartsOn: 1 }),
-    end: addDays(startOfWeek(currentDate, { weekStartsOn: 1 }), 6),
-  });
-
-  useEffect(() => {
-    if (isLoggedIn) {
-      fetchData();
+  function addEvent(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const entry = makeEvent(nextId, title, date, time);
+    if (!entry) {
+      setMessage('Enter an event title and a valid date and time.');
+      return;
     }
-  }, [isLoggedIn, currentDate]);
-
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const [eventsData, subjectsData] = await Promise.all([
-        ScheduleEvent.list('startTime:asc'),
-        Subject.list(),
-      ]);
-      setEvents(eventsData);
-      setSubjects(subjectsData);
-    } catch (error) {
-      console.error("Error fetching schedule data:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleEventAddedOrUpdated = (event: any) => {
-    fetchData();
-  };
-
-  const openAddDialog = (event = null) => {
-    setSelectedEvent(event);
-    setAddDialogOpen(true);
-  };
+    setEvents(current => [...current, entry]);
+    setNextId(nextId + 1);
+    setWeek(entry.date);
+    setTitle('');
+    setTime('');
+    setMessage('Event added to this page.');
+  }
 
   return (
-    <div className="p-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">My Schedule</h1>
-          <p className="text-muted-foreground mt-1">Plan your week for maximum productivity.</p>
-        </div>
-        <Button className="gap-2 w-full md:w-auto" onClick={() => openAddDialog()}>
-          <Plus className="h-4 w-4" />
-          New Event
-        </Button>
+    <section className="p-6">
+      <h2>Weekly schedule</h2>
+      <p>Events stay on this page and reset when you leave or reload. No calendar is synced.</p>
+      <div aria-label="Week navigation" role="group">
+        <button type="button" onClick={() => setWeek(current => shiftDate(current, -7))}>Previous week</button>
+        <button type="button" onClick={() => setWeek(localDateKey(new Date()))}>Today</button>
+        <button type="button" onClick={() => setWeek(current => shiftDate(current, 7))}>Next week</button>
       </div>
+      <p aria-live="polite">{days[0]} to {days[6]}</p>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>{format(currentDate, 'MMMM yyyy')}</CardTitle>
-          <div className="flex gap-2">
-            <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, -7))}>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" onClick={() => setCurrentDate(new Date())}>Today</Button>
-            <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 7))}>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="flex items-center justify-center h-96"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-7 gap-px bg-border border border-border rounded-lg overflow-hidden">
-              {week.map(day => (
-                <div key={day.toString()} className="bg-card p-2">
-                  <div className={`text-center mb-2 ${isToday(day) ? 'font-bold text-primary' : ''}`}>
-                    <p className="text-sm">{format(day, 'EEE')}</p>
-                    <p className="text-2xl">{format(day, 'd')}</p>
-                  </div>
-                  <div className="space-y-2">
-                    {events
-                      .filter(event => isSameDay(new Date(event.date), day))
-                      .map(event => {
-                        const subject = subjects.find(s => s.id === event.subjectId);
-                        return (
-                          <div
-                            key={event.id}
-                            className="p-2 rounded-lg text-xs cursor-pointer"
-                            style={{ backgroundColor: subject ? `${subject.color}20` : 'rgba(100, 116, 139, 0.1)', borderLeft: `4px solid ${subject?.color || '#4A5568'}` }}
-                            onClick={() => openAddDialog(event)}
-                          >
-                            <p className="font-semibold">{event.title}</p>
-                            <p>{format(new Date(event.startTime), 'h:mm a')}</p>
-                            <p className="capitalize">{event.type}</p>
-                          </div>
-                        );
-                      })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <form onSubmit={addEvent}>
+        <div>
+          <label htmlFor="schedule-title">Event title</label>
+          <input id="schedule-title" required maxLength={120} value={title} onChange={event => setTitle(event.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="schedule-date">Date</label>
+          <input id="schedule-date" type="date" required value={date} onChange={event => setDate(event.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="schedule-time">Time (optional)</label>
+          <input id="schedule-time" type="time" value={time} onChange={event => setTime(event.target.value)} />
+        </div>
+        <button type="submit">Add event</button>
+      </form>
+      <p role="status">{message}</p>
 
-      <AddEventDialog
-        isOpen={isAddDialogOpen}
-        setIsOpen={setAddDialogOpen}
-        subjects={subjects}
-        event={selectedEvent}
-        onEventAdded={handleEventAddedOrUpdated}
-      />
-    </div>
+      {days.map(day => {
+        const dailyEvents = eventsOn(events, day);
+        return (
+          <section key={day} aria-label={formatDay(day)}>
+            <h3><time dateTime={day}>{formatDay(day)}</time></h3>
+            {dailyEvents.length === 0 ? <p>No events.</p> : (
+              <ul>
+                {dailyEvents.map(event => (
+                  <li key={event.id}>
+                    {event.time && <time dateTime={event.time}>{event.time} </time>}
+                    {event.title}{' '}
+                    <button type="button" aria-label={'Remove ' + event.title} onClick={() => {
+                      setEvents(current => current.filter(entry => entry.id !== event.id));
+                      setMessage('Event removed.');
+                    }}>Remove</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+    </section>
   );
 }
