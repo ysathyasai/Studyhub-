@@ -2,6 +2,13 @@
 
 🚀 STUDYHUB is a full-featured React.js web application designed to empower students with an integrated ecosystem of learning, productivity, and professional development tools — all in one place. It combines AI-powered utilities, smart document management, and personalized academic assistance to help students study smarter, stay organized, and grow faster.
 
+## Current status
+
+This repository is a React and TypeScript web prototype using Create React App
+(`react-scripts`). It is separate from the Flutter StudyHub app. The feature and
+integration lists below describe project goals, not a list of verified working
+features. The current checkout still has unresolved application imports.
+
 ## 🧠 Overview
 
 Students often struggle with juggling multiple apps — one for notes, another for resumes, another for time management, and so on. STUDYHUB solves this problem by centralizing all major academic and professional tools into one seamless platform.
@@ -89,43 +96,21 @@ With features like Resume Builder, Notes Dashboard, Timetable Generator, Flashca
 - **YouTube API** → Educational video recommendations.
 - **Google Calendar API** → Calendar sync for schedules and reminders.
 
-## 🧑‍💻 Installation & Setup
+## Local development and source checks
 
-1️⃣ **Clone the Repository**
-```bash
-git clone https://github.com/saketh-nandu/studyhub-.git
-cd studyhub
+Run the offline checks from the checkout root with Node.js 24:
+
+```sh
+node --test --test-reporter=tap "tests/*.test.mjs"
 ```
 
-2️⃣ **Install Dependencies**
-```bash
-npm install
-```
-
-3️⃣ **Setup Environment Variables**
-
-Create a `.env` file in the root directory and add:
-```
-VITE_FIREBASE_API_KEY=your_key
-VITE_FIREBASE_AUTH_DOMAIN=your_auth_domain
-VITE_FIREBASE_PROJECT_ID=your_project_id
-VITE_OPENAI_API_KEY=your_openai_key
-VITE_GOOGLE_VISION_API_KEY=your_google_key
-```
-
-4️⃣ **Run the App**
-```bash
-npm run dev
-```
-
-Visit 👉 http://localhost:5173 to view the app.
-
-## 🔐 Authentication & Security
-
-- Implements JWT and Firebase Auth for login.
-- Supports Google OAuth and password-based signup.
-- Encrypts user data and prevents cross-site scripting (XSS).
-- Uses Firestore security rules for read/write control.
+The npm scripts are `npm start` for the CRA development server and
+`npm run build` for the production build. Neither is a confirmed working setup
+yet: for example, the Timer page imports `@/hooks/useAppLevelAuth`, but this
+checkout has neither a `src/hooks` directory nor a `@` alias configured in
+`tsconfig.json`. Do not add Firebase, OpenAI or Google Vision keys to work
+around missing source files. The offline checks do not require credentials,
+accounts, or services.
 
 ## 🧠 AI-Powered Capabilities
 
