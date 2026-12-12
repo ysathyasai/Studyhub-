@@ -4,7 +4,7 @@ interface Flashcard {
   back: string;
 }
 
-interface FlashcardDeck {
+export interface FlashcardDeck {
   id: string;
   title: string;
   description: string;
