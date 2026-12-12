@@ -1,13 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { sampleNotes } from "../data/sampleNotes";
 
 const Dashboard: React.FC = () => {
   // Mock data for dashboard
-  const recentNotes = [
-    { id: '1', title: 'Computer Science Fundamentals', date: '2023-06-15' },
-    { id: '2', title: 'Data Structures Notes', date: '2023-06-10' },
-    { id: '3', title: 'Web Development Basics', date: '2023-06-05' },
-  ];
+  const recentNotes = sampleNotes;
 
   const upcomingEvents = [
     { id: '1', title: 'Final Exam - Mathematics', date: '2023-07-15', time: '10:00 AM' },
@@ -38,7 +35,7 @@ const Dashboard: React.FC = () => {
             {recentNotes.map(note => (
               <div key={note.id} className="list-item">
                 <Link to={`/notes/${note.id}`} className="item-title">{note.title}</Link>
-                <span className="item-date">{note.date}</span>
+                <time className="item-date" dateTime={note.updatedAt}>{note.updatedAt}</time>
               </div>
             ))}
           </div>
