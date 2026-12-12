@@ -106,7 +106,7 @@ node --test --test-reporter=tap "tests/*.test.mjs"
 
 The npm scripts are `npm start` for the CRA development server and
 `npm run build` for the production build. Neither is a confirmed working setup
-yet: for example, the Timer page imports `@/hooks/useAppLevelAuth`, but this
+yet: for example, the AI Summarizer page imports `@/hooks/useAppLevelAuth`, but this
 checkout has neither a `src/hooks` directory nor a `@` alias configured in
 `tsconfig.json`. Do not add Firebase, OpenAI or Google Vision keys to work
 around missing source files. The offline checks do not require credentials,
