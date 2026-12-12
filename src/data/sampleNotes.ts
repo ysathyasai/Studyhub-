@@ -43,3 +43,13 @@ export const sampleNotes: readonly SampleNote[] = [
 export function findSampleNote(id: string | undefined): SampleNote | undefined {
   return sampleNotes.find(note => note.id === id);
 }
+
+export const sampleNoteSubjects = Array.from(new Set(sampleNotes.map(note => note.subject))).sort();
+
+export function filterSampleNotes(query: string, subject = ''): SampleNote[] {
+  const needle = query.trim().toLowerCase();
+  return sampleNotes.filter(note => (!subject || note.subject === subject) &&
+    (!needle || [note.title, note.content, ...(note.tags || [])]
+      .some(value => value.toLowerCase().includes(needle))))
+    .sort((a, b) => Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned)));
+}

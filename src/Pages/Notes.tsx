@@ -1,133 +1,65 @@
-import React, { useState, useMemo } from 'react';
-import { Plus, BookOpen, Search } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { filterSampleNotes, sampleNoteSubjects } from '../data/sampleNotes';
 
-import { sampleNotes } from '../data/sampleNotes';
-
-interface Subject {
-  id: string;
-  name: string;
-  color: string;
-}
-
-const NotesPage: React.FC = () => {
-  const notes = sampleNotes;
-  
-  const subjects: Subject[] = [
-    { id: '1', name: 'Web Development', color: '#3b82f6' },
-    { id: '2', name: 'Computer Science', color: '#10b981' },
-    { id: '3', name: 'Biology', color: '#f59e0b' }
-  ];
+function NotesPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
-
-  const filteredNotes = useMemo(() => {
-    return notes
-      .filter(note => {
-        const subjectMatch = selectedSubject ? note.subject === selectedSubject : true;
-        const searchMatch = searchTerm
-          ? note.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            note.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            note.tags?.some((tag: string) => tag.toLowerCase().includes(searchTerm.toLowerCase()))
-          : true;
-        return subjectMatch && searchMatch;
-      })
-      .sort((a, b) => Number(b.isPinned) - Number(a.isPinned));
-  }, [notes, selectedSubject, searchTerm]);
+  const [subject, setSubject] = useState('');
+  const search = useRef<HTMLInputElement>(null);
+  const notes = filterSampleNotes(searchTerm, subject);
 
   return (
     <div className="notes-layout">
       <div className="sidebar-notes">
-        <h3 className="sidebar-section-title">SUBJECTS</h3>
-        <div className="sidebar-nav">
-          <div 
-            className={`sidebar-link ${selectedSubject === null ? 'active' : ''}`}
-            onClick={() => setSelectedSubject(null)}
-          >
-            <BookOpen className="sidebar-icon" size={16} />
-            <span className="sidebar-text">All Notes</span>
-          </div>
-          {subjects.map(subject => (
-            <div 
-              key={subject.id}
-              className={`sidebar-link ${selectedSubject === subject.name ? 'active' : ''}`}
-              onClick={() => setSelectedSubject(subject.name)}
-            >
-              <div className="sidebar-icon" style={{
-                width: '12px',
-                height: '12px',
-                borderRadius: '50%',
-                backgroundColor: subject.color
-              }}></div>
-              <span className="sidebar-text">{subject.name}</span>
-            </div>
-          ))}
+        <div className="notes-filters" aria-label="Filter sample notes" role="group">
+          <label htmlFor="notes-subject">Subject</label>
+          <select id="notes-subject" value={subject} onChange={event => setSubject(event.target.value)}>
+            <option value="">All subjects</option>
+            {sampleNoteSubjects.map(name => <option key={name}>{name}</option>)}
+          </select>
+          <label htmlFor="notes-search">Search notes</label>
+          <input id="notes-search" type="search" ref={search}
+            placeholder="Title, content or tag" value={searchTerm}
+            onChange={event => setSearchTerm(event.target.value)} />
+          <button type="button" disabled={!subject && !searchTerm} onClick={() => {
+            setSearchTerm('');
+            setSubject('');
+            search.current?.focus();
+          }}>Clear filters</button>
         </div>
       </div>
-      <div className="notes-content">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">My Notes</h1>
-            <p>This preview shows sample notes. Changes here are not saved.</p>
-            <p className="text-gray-500 mt-1">Organize your thoughts and key concepts.</p>
-          </div>
-          <Link to="/notes/new">
-            <button className="create-note-btn flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded">
-              <Plus size={16} />
-              New Note
-            </button>
-          </Link>
-        </div>
+      <section className="notes-content" aria-label="Sample notes">
+        <h2>My Notes</h2>
+        <p>This preview shows sample notes. Changes here are not saved.</p>
+        <Link className="notes-new" to="/notes/new">
+          <Plus size={16} aria-hidden="true" />
+          New Note
+        </Link>
 
-        <div className="mb-6">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-            <input
-              placeholder="Search notes by title, content, or tag..."
-              className="pl-10 w-full p-2 border rounded"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="notes-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredNotes.map(note => (
-            <div key={note.id} className="dashboard-card">
+        <p className="notes-results" role="status">
+          {notes.length} {notes.length === 1 ? 'note' : 'notes'} found
+        </p>
+        <div className="notes-grid">
+          {notes.map(note => (
+            <article key={note.id} className="dashboard-card">
               <div className="card-header">
                 <h3>{note.title}</h3>
-                {note.isPinned && <span className="text-yellow-500">📌</span>}
+                {note.isPinned && <span aria-label="Pinned">📌</span>}
               </div>
               <div className="card-content">
-                <p className="mb-2">{note.content.substring(0, 100)}...</p>
-                <div className="flex flex-wrap gap-1 mb-2">
-                  {note.tags?.map(tag => (
-                    <span key={tag} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex justify-between items-center mt-4">
-                  <span className="text-sm text-gray-500">
-                    {note.updatedAt}
-                  </span>
-                  <Link to={`/notes/${note.id}`} className="text-blue-600 hover:underline">
-                    View
-                  </Link>
-                </div>
+                <p>{note.content.length > 100 ? note.content.substring(0, 100) + '…' : note.content}</p>
+                <p>{note.tags?.join(' · ')}</p>
+                <time dateTime={note.updatedAt}>{note.updatedAt}</time>{' '}
+                <Link to={'/notes/' + note.id} aria-label={'View ' + note.title}>View</Link>
               </div>
-            </div>
+            </article>
           ))}
         </div>
-
-        {filteredNotes.length === 0 && (
-          <div className="text-center py-10">
-            <p className="text-gray-500">No notes found. Try adjusting your search or create a new note.</p>
-          </div>
-        )}
-      </div>
+        {notes.length === 0 && <p>Try a different search or clear the filters.</p>}
+      </section>
     </div>
   );
-};
+}
 
 export default NotesPage;
