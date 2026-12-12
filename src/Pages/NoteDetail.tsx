@@ -13,6 +13,7 @@ export default function NoteDetailPage() {
         <article>
           <h2>{note.title}</h2>
           <p>Read-only sample note</p>
+          <Link to={`/notes/edit/${note.id}`}>Edit a copy</Link>
           <p>{note.subject} · Updated <time dateTime={note.updatedAt}>{note.updatedAt}</time></p>
           <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{note.content}</p>
           {note.tags && <p>Tags: {note.tags.join(', ')}</p>}
